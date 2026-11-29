@@ -11,6 +11,9 @@ import {
   FileCode2,
   FolderGit2,
   Menu,
+  Pencil,
+  Play,
+  RotateCcw,
   Search,
   Terminal,
   X,
@@ -30,8 +33,17 @@ export function App() {
   const [activeLessonId, setActiveLessonId] = useState<string>(LESSONS[0].id);
   const [activeFile, setActiveFile] = useState<string>(LESSONS[0].entryFile);
   const [codeContent, setCodeContent] = useState<string>('');
+  const [editableCode, setEditableCode] = useState<string>('');
+  const [isEditing, setIsEditing] = useState<boolean>(false);
   const [codeLoading, setCodeLoading] = useState<boolean>(false);
   const [codeError, setCodeError] = useState<string | null>(null);
+  const [runLoading, setRunLoading] = useState<boolean>(false);
+  const [runResult, setRunResult] = useState<{
+    stdout: string;
+    stderr: string;
+    compileError: string;
+    note?: string;
+  } | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
@@ -88,11 +100,14 @@ export function App() {
     let cancelled = false;
     setCodeLoading(true);
     setCodeError(null);
+    setIsEditing(false);
+    setRunResult(null);
 
     fetchRepoFile(activeFile)
       .then((text) => {
         if (!cancelled) {
           setCodeContent(text);
+          setEditableCode(text);
           setCodeLoading(false);
         }
       })
@@ -131,10 +146,46 @@ export function App() {
   };
 
   const handleCopyCode = async () => {
-    if (!codeContent) return;
-    await navigator.clipboard.writeText(codeContent);
+    const text = isEditing ? editableCode : codeContent;
+    if (!text) return;
+    await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handleRunCode = async () => {
+    const source = isEditing ? editableCode : codeContent;
+    if (!source) return;
+    setRunLoading(true);
+    setRunResult(null);
+
+    try {
+      const res = await fetch('/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: source }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      setRunResult({
+        stdout: data.stdout || '',
+        stderr: data.stderr || '',
+        compileError: data.compileError || '',
+      });
+    } catch {
+      setRunResult({
+        stdout: '',
+        stderr: '',
+        compileError: '',
+        note: 'Live Go Runner (/api/run) သည် Vercel Deployment (သို့) `vercel dev` တွင် အလုပ်လုပ်ပါသည်။',
+      });
+    } finally {
+      setRunLoading(false);
+    }
   };
 
   const currentIdx = LESSONS.findIndex((l) => l.id === activeLesson.id);
@@ -570,6 +621,42 @@ export function App() {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              {activeLesson.runnable && activeFile.endsWith('.go') && (
+                <>
+                  <button
+                    onClick={() => setIsEditing((v) => !v)}
+                    className={`flex items-center gap-1 px-2 py-1 rounded border text-[11px] transition-colors ${
+                      isEditing
+                        ? 'border-[#00ADD8]/60 bg-[#00ADD8]/15 text-[#00ADD8]'
+                        : 'border-[#30363D] bg-[#0D1117] hover:bg-[#21262D] text-[#C9D1D9]'
+                    }`}
+                    title="Code ကို ပြင်ဆင်ရေးသားရန်"
+                  >
+                    <Pencil className="w-3 h-3" />
+                    <span>{isEditing ? 'View' : 'Edit'}</span>
+                  </button>
+
+                  {isEditing && editableCode !== codeContent && (
+                    <button
+                      onClick={() => setEditableCode(codeContent)}
+                      className="flex items-center gap-1 px-2 py-1 rounded border border-[#30363D] bg-[#0D1117] hover:bg-[#21262D] text-[11px] text-[#8B949E] hover:text-white"
+                      title="မူရင်း Code သို့ ပြန်ထားရန်"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                    </button>
+                  )}
+
+                  <button
+                    onClick={handleRunCode}
+                    disabled={runLoading || codeLoading}
+                    className="flex items-center gap-1 px-2.5 py-1 rounded border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-[11px] font-medium text-emerald-300 disabled:opacity-50 transition-colors"
+                  >
+                    <Play className="w-3 h-3 fill-current" />
+                    <span>{runLoading ? 'Running...' : 'Run Code'}</span>
+                  </button>
+                </>
+              )}
+
               <button
                 onClick={handleCopyCode}
                 className="flex items-center gap-1 px-2 py-1 rounded border border-[#30363D] bg-[#0D1117] hover:bg-[#21262D] text-[11px] text-[#C9D1D9]"
@@ -620,24 +707,89 @@ export function App() {
             })}
           </div>
 
-          {/* Code Display */}
+          {/* Code Display or Editor */}
           <div className="flex-1 overflow-y-auto bg-[#0D1117]">
-            <CodeViewer
-              code={codeContent}
-              fileName={activeFile}
-              loading={codeLoading}
-              error={codeError}
-            />
+            {isEditing ? (
+              <textarea
+                value={editableCode}
+                onChange={(e) => setEditableCode(e.target.value)}
+                spellCheck={false}
+                className="code-editor w-full h-full min-h-[260px] p-4 bg-[#0D1117] text-[#E6EDF3] text-[13px] leading-[1.65] focus:outline-none resize-none"
+              />
+            ) : (
+              <CodeViewer
+                code={codeContent}
+                fileName={activeFile}
+                loading={codeLoading}
+                error={codeError}
+              />
+            )}
           </div>
 
-          {/* Terminal Run Command Bar */}
-          <div className="p-3 border-t border-[#21262D] bg-[#0B0F14]">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#8B949E] mb-1.5">
-              <Terminal className="w-3.5 h-3.5 text-emerald-400" />
-              <span>သင့်စက်တွင် စမ်းသပ် Run ကြည့်ရန် Command:</span>
+          {/* Interactive Output Console */}
+          <div className="border-t border-[#21262D] bg-[#0B0F14] flex flex-col max-h-[38%]">
+            <div className="px-3 py-2 border-b border-[#21262D] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#8B949E]">
+                <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+                <span>
+                  {activeLesson.runnable
+                    ? 'Output Console (VS Code မလိုဘဲ တိုက်ရိုက် Run နိုင်သည်)'
+                    : 'Sample Output (နမူနာ Terminal & API Response)'}
+                </span>
+              </div>
+              <span className="text-[10px] font-mono text-[#6E7681] truncate max-w-[200px]">
+                $ {runCommandHint}
+              </span>
             </div>
-            <div className="px-3 py-2 rounded bg-[#161B22] border border-[#21262D] font-mono text-xs text-emerald-300 overflow-x-auto">
-              $ {runCommandHint}
+
+            <div className="p-3 overflow-y-auto font-mono text-xs leading-relaxed">
+              {activeLesson.runnable ? (
+                runLoading ? (
+                  <div className="text-[#00ADD8] animate-pulse">
+                    Go Playground Compiler ဖြင့် Run နေပါသည်...
+                  </div>
+                ) : runResult ? (
+                  <div className="space-y-1.5">
+                    {runResult.compileError && (
+                      <pre className="text-rose-400 whitespace-pre-wrap">
+                        {runResult.compileError}
+                      </pre>
+                    )}
+                    {runResult.stderr && (
+                      <pre className="text-amber-300 whitespace-pre-wrap">
+                        {runResult.stderr}
+                      </pre>
+                    )}
+                    {runResult.stdout && (
+                      <pre className="text-emerald-300 whitespace-pre-wrap">
+                        {runResult.stdout}
+                      </pre>
+                    )}
+                    {!runResult.compileError &&
+                      !runResult.stderr &&
+                      !runResult.stdout &&
+                      !runResult.note && (
+                        <div className="text-[#8B949E]">
+                          (Program exited with no output)
+                        </div>
+                      )}
+                    {runResult.note && (
+                      <div className="text-amber-300/90 text-[11px]">
+                        {runResult.note}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-[#6E7681]">
+                    အပေါ်က <span className="text-emerald-400">Run Code</span> ခလုတ်ကို နှိပ်ပြီး Output ကို ဤနေရာတွင် တိုက်ရိုက်ကြည့်ရှုနိုင်ပါသည်။
+                  </div>
+                )
+              ) : (
+                <pre className="text-emerald-300 whitespace-pre-wrap">
+                  {activeLesson.sampleOutput ||
+                    `$ ${runCommandHint}\nServer ready.`}
+                </pre>
+              )}
             </div>
           </div>
         </section>

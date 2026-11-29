@@ -295,6 +295,7 @@ export const LESSONS: Lesson[] = [
       '2.golang_modules/internal/greet/greet.go',
     ],
     runnable: false,
+    sampleOutput: `Hello from internal/greet package!\nGo Modules layout works cleanly.`,
     summaryMy:
       'Real-world Go project တွေမှာ code တွေကို file တစ်ခုတည်းမှာ မရေးဘဲ go.mod, cmd/app/, internal/ package တွေနဲ့ ဘယ်လိုစနစ်တကျ ခွဲထုတ်သလဲ လေ့လာပါမယ်။',
     sectionsMy: [
@@ -352,6 +353,7 @@ export const LESSONS: Lesson[] = [
       '3.golang_http_net/08.external_api/main.go',
     ],
     runnable: false,
+    sampleOutput: `Server running on http://localhost:8080\nPOST /decode -> 200 OK {"status":"decoded","user":"Min Thein Khaing"}`,
     summaryMy:
       'Gin လို Framework တွေမသုံးခင် Go ရဲ့ built-in net/http package နဲ့ Web Server တည်ဆောက်ပုံ၊ JSON Encoding/Decoding နဲ့ External API ခေါ်ယူပုံတို့ကို နားလည်အောင် လေ့လာပါမယ်။',
     sectionsMy: [
@@ -543,6 +545,7 @@ export const LESSONS: Lesson[] = [
       '10.go_upload/internal/file/file_model.go',
     ],
     runnable: false,
+    sampleOutput: `[GIN] Listening and serving HTTP on :8080\nPOST /api/v1/upload -> 201 Created\n{"fileName":"173289_avatar.png","size":48210,"status":"uploaded"}`,
     summaryMy:
       'Multipart file upload API တစ်ခုကို Handler → Service → Repository layer တွေခွဲပြီး Database metadata သိမ်းဆည်းပုံကို လက်တွေ့ code နဲ့ လေ့လာပါမယ်။',
     sectionsMy: [
@@ -593,6 +596,7 @@ export const LESSONS: Lesson[] = [
       '4.Golang_notes_CRUD/internal/notes/notes_route.go',
     ],
     runnable: false,
+    sampleOutput: `[GIN] POST /api/notes -> 201 Created\n{\n  "id": "6749a12e...",\n  "title": "Learn Gin CRUD",\n  "content": "Clean Architecture in Go"\n}`,
     summaryMy:
       'Gin Framework (`github.com/gin-gonic/gin`) ကိုသုံးပြီး CRUD REST API တစ်ခုကို Model, Repository, Handler, Route တွေနဲ့ စနစ်တကျ ဖွဲ့စည်းတည်ဆောက်ပုံကို လေ့လာပါမယ်။',
     sectionsMy: [
@@ -642,6 +646,7 @@ export const LESSONS: Lesson[] = [
       '5.golang_auth/internal/user/users_service.go',
     ],
     runnable: false,
+    sampleOutput: `POST /api/auth/login -> 200 OK {"token":"eyJhbGciOiJIUzI1NiIs...","role":"admin"}\nGET  /api/admin/users (without token) -> 401 Unauthorized\nGET  /api/admin/users (with role=user) -> 403 Forbidden`,
     summaryMy:
       'Password ကို bcrypt နဲ့ Hash လုပ်ခြင်း၊ `golang-jwt/jwt/v5` ဖြင့် Access Token ထုတ်ပေးခြင်းနှင့် Gin Middleware (`auth.go`, `role.go`) ဖြင့် Protected Routes များ ကာကွယ်ပုံကို လေ့လာပါမယ်။',
     sectionsMy: [
@@ -700,6 +705,7 @@ export const LESSONS: Lesson[] = [
       '7.golang_auth_postgres/internal/user/users_repo.go',
     ],
     runnable: false,
+    sampleOutput: `Connected to PostgreSQL\n[GIN-debug] POST   /api/v1/auth/register\n[GIN-debug] POST   /api/v1/auth/login\n[GIN-debug] GET    /api/v1/health -> 200 OK {"db":"postgres","status":"healthy"}`,
     summaryMy:
       'PostgreSQL (`psql`) Database ကို Go + Gin + GORM (`gorm.io/driver/postgres` + `pgx/v5`) ဖြင့် Connection Pool စနစ်တကျ ချိတ်ဆက်ပုံ၊ AutoMigrate နှင့် Graceful Disconnect တို့ကို လေ့လာပါမယ်။',
     sectionsMy: [
@@ -758,6 +764,7 @@ export const LESSONS: Lesson[] = [
       '8.golang_auth_mysql/internal/user/users_repo.go',
     ],
     runnable: false,
+    sampleOutput: `Connected to MySQL\n[GIN-debug] POST   /api/v1/auth/register\n[GIN-debug] POST   /api/v1/auth/login\n[GIN-debug] GET    /api/v1/health -> 200 OK {"db":"mysql","status":"healthy"}`,
     summaryMy:
       'Clean Architecture ကြောင့် Repository/Service/Handler တွေကို မပြင်ဘဲ Database Driver တစ်ခုတည်းကို PostgreSQL ကနေ MySQL (`gorm.io/driver/mysql` + `go-sql-driver/mysql`) သို့ ဘယ်လိုပြောင်းသုံးနိုင်သလဲ လေ့လာပါမယ်။',
     sectionsMy: [

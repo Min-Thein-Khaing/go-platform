@@ -24,6 +24,7 @@ export interface Lesson {
   entryFile: string;
   relatedFiles: string[];
   runnable: boolean;
+  sampleOutput?: string;
   summaryMy: string;
   sectionsMy: {
     heading: string;

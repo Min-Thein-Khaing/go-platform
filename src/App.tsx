@@ -1,0 +1,649 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  BookOpen,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Code2,
+  Copy,
+  Check,
+  ExternalLink,
+  FileCode2,
+  FolderGit2,
+  Menu,
+  Search,
+  Terminal,
+  X,
+  ArrowRight,
+} from 'lucide-react';
+import { GITHUB_REPO_URL, LESSONS, TRACKS } from './data/curriculum';
+import { TrackId } from './types/curriculum';
+import { fetchRepoFile } from './utils/github';
+import { CodeViewer } from './components/CodeViewer';
+import { QuizBox } from './components/QuizBox';
+import { DatabaseCompareCard } from './components/DatabaseCompareCard';
+
+const STORAGE_KEY = 'go_deep_myanmar_completed_v1';
+
+export function App() {
+  const [activeTrack, setActiveTrack] = useState<TrackId>('basic');
+  const [activeLessonId, setActiveLessonId] = useState<string>(LESSONS[0].id);
+  const [activeFile, setActiveFile] = useState<string>(LESSONS[0].entryFile);
+  const [codeContent, setCodeContent] = useState<string>('');
+  const [codeLoading, setCodeLoading] = useState<boolean>(false);
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [copied, setCopied] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [mobileTab, setMobileTab] = useState<'lesson' | 'code'>('lesson');
+
+  const [completedIds, setCompletedIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(completedIds));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [completedIds]);
+
+  const activeLesson = useMemo(
+    () => LESSONS.find((l) => l.id === activeLessonId) ?? LESSONS[0],
+    [activeLessonId]
+  );
+
+  const currentTrackObj = useMemo(
+    () => TRACKS.find((t) => t.id === activeTrack) ?? TRACKS[0],
+    [activeTrack]
+  );
+
+  const filteredLessons = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return LESSONS.filter((lesson) => {
+      if (q) {
+        return (
+          lesson.titleMy.toLowerCase().includes(q) ||
+          lesson.subtitleEn.toLowerCase().includes(q) ||
+          lesson.summaryMy.toLowerCase().includes(q)
+        );
+      }
+      return lesson.trackId === activeTrack;
+    });
+  }, [activeTrack, searchQuery]);
+
+  // Sync activeFile when lesson changes
+  useEffect(() => {
+    setActiveFile(activeLesson.entryFile);
+  }, [activeLesson]);
+
+  // Fetch live Go file from GitHub
+  useEffect(() => {
+    let cancelled = false;
+    setCodeLoading(true);
+    setCodeError(null);
+
+    fetchRepoFile(activeFile)
+      .then((text) => {
+        if (!cancelled) {
+          setCodeContent(text);
+          setCodeLoading(false);
+        }
+      })
+      .catch((err: Error) => {
+        if (!cancelled) {
+          setCodeError(err.message);
+          setCodeLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeFile]);
+
+  const selectLesson = (lessonId: string) => {
+    const found = LESSONS.find((l) => l.id === lessonId);
+    if (!found) return;
+    setActiveTrack(found.trackId);
+    setActiveLessonId(found.id);
+    setMobileMenuOpen(false);
+  };
+
+  const toggleCompleted = (lessonId: string) => {
+    setCompletedIds((prev) =>
+      prev.includes(lessonId)
+        ? prev.filter((id) => id !== lessonId)
+        : [...prev, lessonId]
+    );
+  };
+
+  const markCompleted = (lessonId: string) => {
+    setCompletedIds((prev) =>
+      prev.includes(lessonId) ? prev : [...prev, lessonId]
+    );
+  };
+
+  const handleCopyCode = async () => {
+    if (!codeContent) return;
+    await navigator.clipboard.writeText(codeContent);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  const currentIdx = LESSONS.findIndex((l) => l.id === activeLesson.id);
+  const prevLesson = currentIdx > 0 ? LESSONS[currentIdx - 1] : null;
+  const nextLesson =
+    currentIdx < LESSONS.length - 1 ? LESSONS[currentIdx + 1] : null;
+
+  const totalProgressPct = Math.round(
+    (completedIds.length / LESSONS.length) * 100
+  );
+
+  const runCommandHint = useMemo(() => {
+    if (activeLesson.trackId === 'basic' && activeFile.endsWith('main.go')) {
+      const rel = activeFile.replace(/^1\.Go-deep-type-learning\//, './');
+      return `cd 1.Go-deep-type-learning && go run ${rel}`;
+    }
+    if (activeLesson.repoFolder === '9.go-concurrency') {
+      const rel = activeFile.replace(/^9\.go-concurrency\//, './');
+      return `cd 9.go-concurrency && go run ${rel}`;
+    }
+    if (
+      activeLesson.repoFolder === '4.Golang_notes_CRUD' ||
+      activeLesson.repoFolder === '5.golang_auth' ||
+      activeLesson.repoFolder === '7.golang_auth_postgres' ||
+      activeLesson.repoFolder === '8.golang_auth_mysql' ||
+      activeLesson.repoFolder === '10.go_upload'
+    ) {
+      return `cd ${activeLesson.repoFolder} && go run ./cmd/api/main.go`;
+    }
+    return `cd ${activeLesson.repoFolder} && go run .`;
+  }, [activeLesson, activeFile]);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#0B0F14] text-[#E6EDF3]">
+      {/* Top Navigation Bar */}
+      <header className="h-14 shrink-0 border-b border-[#21262D] bg-[#0D1117]/95 backdrop-blur px-4 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="lg:hidden p-1.5 rounded border border-[#21262D] text-[#8B949E] hover:text-white"
+            aria-label="Toggle Menu"
+          >
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded bg-[#00ADD8]/15 border border-[#00ADD8]/40 flex items-center justify-center font-mono text-xs font-bold text-[#00ADD8]">
+              Go
+            </div>
+            <div>
+              <div className="text-sm font-semibold tracking-tight text-white leading-none">
+                Go Deep Learning
+              </div>
+              <div className="text-[11px] text-[#8B949E] leading-tight mt-0.5">
+                မြန်မာဘာသာ Go သင်ယူမှု Platform
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Track Switcher (Desktop) */}
+        <nav className="hidden md:flex items-center gap-1 bg-[#0B0F14] p-1 rounded-md border border-[#21262D]">
+          {TRACKS.map((track) => {
+            const trackLessons = LESSONS.filter((l) => l.trackId === track.id);
+            const trackDone = trackLessons.filter((l) =>
+              completedIds.includes(l.id)
+            ).length;
+            const isActive = activeTrack === track.id && !searchQuery;
+
+            return (
+              <button
+                key={track.id}
+                onClick={() => {
+                  setSearchQuery('');
+                  setActiveTrack(track.id);
+                  const first = LESSONS.find((l) => l.trackId === track.id);
+                  if (first) setActiveLessonId(first.id);
+                }}
+                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors flex items-center gap-2 ${
+                  isActive
+                    ? 'bg-[#161B22] text-white border border-[#30363D]'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] border border-transparent'
+                }`}
+              >
+                <span
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{ backgroundColor: track.accentColor }}
+                />
+                <span>{track.titleMy.split(' (')[0]}</span>
+                <span className="font-mono text-[10px] text-[#6E7681]">
+                  {trackDone}/{trackLessons.length}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Progress & GitHub Link */}
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2 text-xs text-[#8B949E]">
+            <span>ပြီးစီးမှု</span>
+            <div className="w-20 h-1.5 bg-[#21262D] rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#00ADD8] transition-all duration-300"
+                style={{ width: `${totalProgressPct}%` }}
+              />
+            </div>
+            <span className="font-mono text-[11px] text-[#E6EDF3]">
+              {totalProgressPct}%
+            </span>
+          </div>
+
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#21262D] bg-[#161B22] hover:border-[#30363D] text-xs text-[#C9D1D9] hover:text-white transition-colors"
+          >
+            <FolderGit2 className="w-3.5 h-3.5 text-[#00ADD8]" />
+            <span className="hidden sm:inline">GitHub Repo</span>
+            <ExternalLink className="w-3 h-3 text-[#6E7681]" />
+          </a>
+        </div>
+      </header>
+
+      {/* Mobile View Switcher (Lesson vs Code) */}
+      <div className="lg:hidden flex border-b border-[#21262D] bg-[#0D1117]">
+        <button
+          onClick={() => setMobileTab('lesson')}
+          className={`flex-1 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 border-b-2 ${
+            mobileTab === 'lesson'
+              ? 'border-[#00ADD8] text-white'
+              : 'border-transparent text-[#8B949E]'
+          }`}
+        >
+          <BookOpen className="w-3.5 h-3.5" />
+          <span>သင်ခန်းစာ (မြန်မာ)</span>
+        </button>
+        <button
+          onClick={() => setMobileTab('code')}
+          className={`flex-1 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 border-b-2 ${
+            mobileTab === 'code'
+              ? 'border-[#00ADD8] text-white'
+              : 'border-transparent text-[#8B949E]'
+          }`}
+        >
+          <Code2 className="w-3.5 h-3.5" />
+          <span>Go Source Code</span>
+        </button>
+      </div>
+
+      {/* Main 3-Pane Workspace */}
+      <div className="flex-1 flex overflow-hidden relative">
+        {/* LEFT SIDEBAR: Curriculum Navigation */}
+        <aside
+          className={`${
+            mobileMenuOpen ? 'fixed inset-y-14 left-0 z-20 flex' : 'hidden'
+          } lg:flex lg:static w-72 shrink-0 flex-col border-r border-[#21262D] bg-[#0D1117]`}
+        >
+          {/* Search Input */}
+          <div className="p-3 border-b border-[#21262D]">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[#6E7681] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="သင်ခန်းစာ ရှာရန်..."
+                className="w-full pl-8 pr-3 py-1.5 rounded bg-[#0B0F14] border border-[#21262D] focus:border-[#00ADD8] focus:outline-none text-xs text-[#E6EDF3] placeholder-[#6E7681]"
+              />
+            </div>
+
+            {/* Mobile Track Selector */}
+            <div className="flex md:hidden gap-1 mt-2">
+              {TRACKS.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => {
+                    setSearchQuery('');
+                    setActiveTrack(t.id);
+                  }}
+                  className={`flex-1 py-1 rounded text-[11px] border ${
+                    activeTrack === t.id
+                      ? 'bg-[#161B22] border-[#30363D] text-white'
+                      : 'border-[#21262D] text-[#8B949E]'
+                  }`}
+                >
+                  {t.id === 'basic'
+                    ? 'Basic'
+                    : t.id === 'advance'
+                    ? 'Advance'
+                    : 'Gin+DB'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Track Summary Banner */}
+          {!searchQuery && (
+            <div className="px-4 py-3 border-b border-[#21262D] bg-[#161B22]/40">
+              <div
+                className="text-[10px] font-mono uppercase tracking-wider font-semibold"
+                style={{ color: currentTrackObj.accentColor }}
+              >
+                {currentTrackObj.badgeMy}
+              </div>
+              <div className="text-xs font-semibold text-white mt-0.5">
+                {currentTrackObj.titleMy}
+              </div>
+              <p className="text-[11px] text-[#8B949E] mt-1 leading-relaxed">
+                {currentTrackObj.descriptionMy}
+              </p>
+            </div>
+          )}
+
+          {/* Lessons List */}
+          <div className="flex-1 overflow-y-auto p-2 space-y-1">
+            {filteredLessons.map((lesson) => {
+              const isSelected = lesson.id === activeLesson.id;
+              const isDone = completedIds.includes(lesson.id);
+
+              return (
+                <button
+                  key={lesson.id}
+                  onClick={() => selectLesson(lesson.id)}
+                  className={`w-full text-left p-2.5 rounded-md border transition-colors flex items-start gap-2.5 ${
+                    isSelected
+                      ? 'bg-[#161B22] border-[#30363D] text-white'
+                      : 'bg-transparent border-transparent text-[#8B949E] hover:bg-[#161B22]/50 hover:text-[#E6EDF3]'
+                  }`}
+                >
+                  <div className="mt-0.5 shrink-0">
+                    {isDone ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    ) : (
+                      <span
+                        className={`w-4 h-4 rounded-full border flex items-center justify-center text-[10px] font-mono ${
+                          isSelected
+                            ? 'border-[#00ADD8] text-[#00ADD8]'
+                            : 'border-[#30363D] text-[#6E7681]'
+                        }`}
+                      >
+                        {lesson.order}
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-medium leading-snug">
+                      {lesson.titleMy}
+                    </div>
+                    <div className="text-[11px] font-mono text-[#6E7681] truncate mt-0.5">
+                      {lesson.subtitleEn}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* CENTER PANE: Myanmar Lesson Content */}
+        <main
+          className={`${
+            mobileTab === 'lesson' ? 'flex' : 'hidden'
+          } lg:flex flex-1 flex-col overflow-y-auto border-r border-[#21262D] bg-[#0B0F14]`}
+        >
+          <div className="max-w-3xl w-full mx-auto px-5 sm:px-8 py-7">
+            {/* Lesson Meta Header */}
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-2 text-xs font-mono">
+                <span className="px-2 py-0.5 rounded bg-[#161B22] border border-[#21262D] text-[#00ADD8]">
+                  သင်ခန်းစာ {activeLesson.order} / {LESSONS.length}
+                </span>
+                <span className="text-[#8B949E]">
+                  • {activeLesson.durationMin} မိနစ်
+                </span>
+              </div>
+
+              <button
+                onClick={() => toggleCompleted(activeLesson.id)}
+                className={`px-3 py-1 rounded text-xs font-medium border transition-colors flex items-center gap-1.5 ${
+                  completedIds.includes(activeLesson.id)
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                    : 'bg-[#161B22] border-[#21262D] text-[#8B949E] hover:text-white'
+                }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>
+                  {completedIds.includes(activeLesson.id)
+                    ? 'ပြီးဆုံးပြီး'
+                    : 'ပြီးဆုံးကြောင်း မှတ်သားရန်'}
+                </span>
+              </button>
+            </div>
+
+            {/* Lesson Title */}
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              {activeLesson.titleMy}
+            </h1>
+            <p className="text-xs font-mono text-[#8B949E] mt-1">
+              GitHub Source: {activeLesson.repoFolder}
+            </p>
+
+            {/* Summary Callout */}
+            <div className="mt-5 p-4 rounded-lg border border-[#00ADD8]/30 bg-[#00ADD8]/5 text-sm text-[#C9D1D9] leading-relaxed">
+              {activeLesson.summaryMy}
+            </div>
+
+            {/* Architecture Flow Diagram (if present) */}
+            {activeLesson.architectureFlow && (
+              <div className="mt-6 p-4 rounded-lg border border-[#21262D] bg-[#0D1117]">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-[#8B949E] mb-3">
+                  Architecture Flow (အလုပ်လုပ်ပုံ အဆင့်ဆင့်)
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {activeLesson.architectureFlow.map((step, i) => {
+                    const borderClass =
+                      step.accent === 'emerald'
+                        ? 'border-emerald-500/40 bg-emerald-500/10'
+                        : step.accent === 'amber'
+                        ? 'border-amber-500/40 bg-amber-500/10'
+                        : 'border-[#00ADD8]/40 bg-[#00ADD8]/10';
+                    return (
+                      <React.Fragment key={i}>
+                        <div
+                          className={`px-3 py-2 rounded border ${borderClass} min-w-[130px]`}
+                        >
+                          <div className="text-xs font-mono font-semibold text-white">
+                            {step.label}
+                          </div>
+                          <div className="text-[11px] text-[#C9D1D9] mt-0.5">
+                            {step.sublabelMy}
+                          </div>
+                        </div>
+                        {i < activeLesson.architectureFlow!.length - 1 && (
+                          <ArrowRight className="w-4 h-4 text-[#6E7681] shrink-0" />
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Lesson Sections in Myanmar */}
+            <div className="mt-7 space-y-6">
+              {activeLesson.sectionsMy.map((sec, idx) => (
+                <section key={idx} className="space-y-2">
+                  <h2 className="text-base font-semibold text-white">
+                    {sec.heading}
+                  </h2>
+                  <p className="text-sm text-[#C9D1D9] leading-relaxed">
+                    {sec.body}
+                  </p>
+                </section>
+              ))}
+            </div>
+
+            {/* Database Compare Interactive Card for Postgres/MySQL lessons */}
+            {(activeLesson.id === 'gin-03-postgres' ||
+              activeLesson.id === 'gin-04-mysql') && <DatabaseCompareCard />}
+
+            {/* Key Takeaways */}
+            <div className="mt-7 p-4 rounded-lg border border-[#21262D] bg-[#0D1117]">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-2.5">
+                အဓိက မှတ်သားရန်များ (Key Takeaways)
+              </h3>
+              <ul className="space-y-1.5 text-sm text-[#C9D1D9]">
+                {activeLesson.keyTakeawaysMy.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-emerald-400 mt-1">•</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Checkpoint Quiz */}
+            <QuizBox
+              lessonId={activeLesson.id}
+              quiz={activeLesson.quiz}
+              onPass={markCompleted}
+            />
+
+            {/* Previous / Next Footer */}
+            <div className="mt-10 pt-6 border-t border-[#21262D] flex items-center justify-between gap-4">
+              {prevLesson ? (
+                <button
+                  onClick={() => selectLesson(prevLesson.id)}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded border border-[#21262D] bg-[#0D1117] hover:border-[#30363D] text-xs text-[#C9D1D9] hover:text-white transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <div className="text-left">
+                    <div className="text-[10px] text-[#6E7681]">ရှေ့သင်ခန်းစာ</div>
+                    <div className="font-medium truncate max-w-[160px] sm:max-w-[220px]">
+                      {prevLesson.titleMy}
+                    </div>
+                  </div>
+                </button>
+              ) : (
+                <div />
+              )}
+
+              {nextLesson && (
+                <button
+                  onClick={() => selectLesson(nextLesson.id)}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded border border-[#00ADD8]/40 bg-[#00ADD8]/10 hover:bg-[#00ADD8]/20 text-xs text-white transition-colors ml-auto"
+                >
+                  <div className="text-right">
+                    <div className="text-[10px] text-[#00ADD8]">နောက်သင်ခန်းစာ</div>
+                    <div className="font-medium truncate max-w-[160px] sm:max-w-[220px]">
+                      {nextLesson.titleMy}
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#00ADD8]" />
+                </button>
+              )}
+            </div>
+          </div>
+        </main>
+
+        {/* RIGHT PANE: Live GitHub Source Code Explorer */}
+        <section
+          className={`${
+            mobileTab === 'code' ? 'flex' : 'hidden'
+          } lg:flex w-full lg:w-[44%] xl:w-[46%] shrink-0 flex-col bg-[#0D1117] overflow-hidden`}
+        >
+          {/* File Explorer Header */}
+          <div className="px-4 py-2.5 border-b border-[#21262D] bg-[#161B22] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-mono text-[#E6EDF3] truncate">
+              <FileCode2 className="w-4 h-4 text-[#00ADD8] shrink-0" />
+              <span className="truncate">{activeFile}</span>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                onClick={handleCopyCode}
+                className="flex items-center gap-1 px-2 py-1 rounded border border-[#30363D] bg-[#0D1117] hover:bg-[#21262D] text-[11px] text-[#C9D1D9]"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-3 h-3 text-emerald-400" />
+                    <span className="text-emerald-400">ကူးပြီး</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3 h-3" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+
+              <a
+                href={`${GITHUB_REPO_URL}/blob/main/${activeFile}`}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1 px-2 py-1 rounded border border-[#30363D] bg-[#0D1117] hover:bg-[#21262D] text-[11px] text-[#C9D1D9]"
+                title="GitHub တွင် ဖွင့်ကြည့်ရန်"
+              >
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+
+          {/* Multi-File Tabs */}
+          <div className="px-3 py-2 border-b border-[#21262D] bg-[#0B0F14] flex items-center gap-1.5 overflow-x-auto">
+            {activeLesson.relatedFiles.map((filePath) => {
+              const shortName = filePath.split('/').slice(-2).join('/');
+              const isSelected = filePath === activeFile;
+              return (
+                <button
+                  key={filePath}
+                  onClick={() => setActiveFile(filePath)}
+                  className={`px-2.5 py-1 rounded text-[11px] font-mono whitespace-nowrap border transition-colors ${
+                    isSelected
+                      ? 'bg-[#161B22] border-[#00ADD8]/50 text-[#00ADD8]'
+                      : 'bg-transparent border-[#21262D] text-[#8B949E] hover:text-[#E6EDF3]'
+                  }`}
+                >
+                  {shortName}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Code Display */}
+          <div className="flex-1 overflow-y-auto bg-[#0D1117]">
+            <CodeViewer
+              code={codeContent}
+              fileName={activeFile}
+              loading={codeLoading}
+              error={codeError}
+            />
+          </div>
+
+          {/* Terminal Run Command Bar */}
+          <div className="p-3 border-t border-[#21262D] bg-[#0B0F14]">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#8B949E] mb-1.5">
+              <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+              <span>သင့်စက်တွင် စမ်းသပ် Run ကြည့်ရန် Command:</span>
+            </div>
+            <div className="px-3 py-2 rounded bg-[#161B22] border border-[#21262D] font-mono text-xs text-emerald-300 overflow-x-auto">
+              $ {runCommandHint}
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export default App;

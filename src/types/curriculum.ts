@@ -20,10 +20,17 @@ export interface DeepExplainItem {
   notAllowed?: string;
 }
 
+export interface InstallCmd {
+  label: string;
+  cmd: string;
+  note?: string;
+}
+
 export interface FileGuide {
   titleMy: string;
   summaryMy: string;
   pointsMy: string[];
+  installCmds?: InstallCmd[];
   deepExplain?: DeepExplainItem[];
 }
 

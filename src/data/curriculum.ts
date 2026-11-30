@@ -906,6 +906,39 @@ export const LESSONS: Lesson[] = [
       'c.ShouldBindJSON() က struct validation tag (binding:"required") တွေကို အလိုအလျောက် စစ်ပေးပါတယ်။',
       'Config တွေကို .env ဖိုင်ကနေ internal/config/config.go ဖြင့် load လုပ်ခြင်းဟာ Best Practice ဖြစ်ပါတယ်။',
     ],
+    fileGuides: {
+      '4.Golang_notes_CRUD/cmd/api/main.go': {
+        titleMy: 'main.go — Application Entry Point',
+        summaryMy: 'Program ကို Start မလုပ်ခင် အောက်ပါ packages တွေကို Terminal (VS Code → Terminal → New Terminal) ထဲမှာ Install လုပ်ပေးပါ။',
+        pointsMy: [
+          '`go mod init` ကို project folder ထဲမှာ run ပြီးမှ package တွေကို install ပါ',
+          'Install order: Gin → MongoDB Driver → godotenv → Air (hot reload)',
+          'Air ကို global install လုပ်ပြီး `air` command နဲ့ server ကို start နိုင်ပါသည်',
+        ],
+        installCmds: [
+          {
+            label: 'Gin Web Framework',
+            cmd: 'go get github.com/gin-gonic/gin@latest',
+            note: 'HTTP Router + Middleware framework ဖြစ်ပါတယ်',
+          },
+          {
+            label: 'MongoDB Go Driver',
+            cmd: 'go get go.mongodb.org/mongo-driver/v2/mongo',
+            note: 'MongoDB database ချိတ်ဆက်ရန် driver',
+          },
+          {
+            label: 'godotenv (.env loader)',
+            cmd: 'go get github.com/joho/godotenv',
+            note: '.env file ကနေ environment variables load လုပ်ရန်',
+          },
+          {
+            label: 'Air (Hot Reload) — Global Install',
+            cmd: 'go install github.com/air-verse/air@latest',
+            note: 'ဒါက global tool ဖြစ်ပြီး go get မသုံးရပါ။ Install ပြီးရင် `air` command နဲ့ server run နိုင်သည်',
+          },
+        ],
+      },
+    },
     quiz: {
       questionMy: 'Gin Handler ထဲမှာ Request JSON body ကို Struct ထဲဖတ်ပြီး validate လုပ်ဖို့ ဘယ် method ကို သုံးသလဲ?',
       optionsMy: [
@@ -962,6 +995,42 @@ export const LESSONS: Lesson[] = [
       { label: 'role.go Middleware', sublabelMy: 'Check Admin / User Role', accent: 'amber' },
       { label: 'Protected Handler', sublabelMy: 'Business Logic Execute', accent: 'cyan' },
     ],
+    fileGuides: {
+      '5.golang_auth/cmd/api/main.go': {
+        titleMy: 'main.go — JWT Auth Entry Point',
+        summaryMy: 'JWT + bcrypt + Gin ကို သုံးသောကြောင့် project folder ထဲမှာ Terminal ဖွင့်ပြီး အောက်ပါ packages များကို Install ပါ။',
+        pointsMy: [
+          'bcrypt က password ကို one-way hash လုပ်ပေးပါတယ် — plain text ဘယ်တော့မှ database မသိမ်းရ',
+          'JWT v5 က user login session ကို stateless token အဖြစ် handle လုပ်ပေးပါတယ်',
+          'Gin Framework ကို REST API route handler အဖြစ် သုံးပါသည်',
+        ],
+        installCmds: [
+          {
+            label: 'Gin Web Framework',
+            cmd: 'go get github.com/gin-gonic/gin@latest',
+          },
+          {
+            label: 'JWT v5 (golang-jwt)',
+            cmd: 'go get github.com/golang-jwt/jwt/v5',
+            note: 'Access Token ထုတ်ပေးရန်နှင့် Verify လုပ်ရန် သုံးသည်',
+          },
+          {
+            label: 'bcrypt (password hashing)',
+            cmd: 'go get golang.org/x/crypto/bcrypt',
+            note: 'golang.org/x/crypto module အပြည့် install ပါမည်',
+          },
+          {
+            label: 'godotenv (.env loader)',
+            cmd: 'go get github.com/joho/godotenv',
+          },
+          {
+            label: 'Air (Hot Reload) — Global Install',
+            cmd: 'go install github.com/air-verse/air@latest',
+            note: 'go get မသုံးရ၊ global install ဖြစ်ပြီး `air` command နဲ့ dev server run နိုင်သည်',
+          },
+        ],
+      },
+    },
     quiz: {
       questionMy: 'Gin Middleware ထဲမှာ Authentication မအောင်မြင်ရင် နောက် Handler ဆီ ဆက်မသွားအောင် ဘာခေါ်ပေးရမလဲ?',
       optionsMy: [
@@ -1021,6 +1090,50 @@ export const LESSONS: Lesson[] = [
       { label: 'PingContext(5s)', sublabelMy: 'DB Health စစ်ဆေး', accent: 'amber' },
       { label: 'AutoMigrate', sublabelMy: 'users Table ဖန်တီး', accent: 'cyan' },
     ],
+    fileGuides: {
+      '7.golang_auth_postgres/cmd/api/main.go': {
+        titleMy: 'main.go — Postgres + JWT Entry Point',
+        summaryMy: 'Go + Gin + PostgreSQL + JWT project ကို run ရန် အောက်ပါ packages များကို project folder ထဲ Terminal တွင် Install ပါ။',
+        pointsMy: [
+          'GORM က ORM (Object-Relational Mapping) framework ဖြစ်ပြီး SQL ကို struct-based API ဖြင့် ရေးနိုင်သည်',
+          'pgx က PostgreSQL Go driver အကောင်းဆုံးတစ်ခုဖြစ်ပြီး GORM postgres driver ကနေ နောက်ကွယ်မှ သုံးသည်',
+          'bcrypt + JWT + Gin combo ဟာ production-grade auth system အတွက် standard ဖြစ်ပါတယ်',
+        ],
+        installCmds: [
+          {
+            label: 'Gin Web Framework',
+            cmd: 'go get github.com/gin-gonic/gin@latest',
+          },
+          {
+            label: 'GORM + PostgreSQL Driver',
+            cmd: 'go get gorm.io/driver/postgres gorm.io/gorm',
+            note: 'GORM ORM နှင့် Postgres dialect driver တစ်ပြိုင်နက် install ပါ',
+          },
+          {
+            label: 'pgx v5 (PostgreSQL Driver)',
+            cmd: 'go get github.com/jackc/pgx/v5',
+            note: 'GORM postgres driver ကနေ internally သုံးသည်',
+          },
+          {
+            label: 'JWT v5',
+            cmd: 'go get github.com/golang-jwt/jwt/v5',
+          },
+          {
+            label: 'bcrypt (password hashing)',
+            cmd: 'go get golang.org/x/crypto/bcrypt',
+          },
+          {
+            label: 'godotenv (.env loader)',
+            cmd: 'go get github.com/joho/godotenv',
+          },
+          {
+            label: 'Air (Hot Reload) — Global Install',
+            cmd: 'go install github.com/air-verse/air@latest',
+            note: 'go get မသုံးရ — global tool install ဖြစ်ပါတယ်',
+          },
+        ],
+      },
+    },
     quiz: {
       questionMy: '7.golang_auth_postgres project ထဲမှာ PostgreSQL connection pool ကို configure လုပ်ဖို့ ဘယ် object ကို အရင်ယူရသလဲ?',
       optionsMy: [
@@ -1079,6 +1192,50 @@ export const LESSONS: Lesson[] = [
       { label: 'UserService & Repo', sublabelMy: 'GORM Interface ကြောင့် မပြောင်းလဲ', accent: 'cyan' },
       { label: 'internal/db/mysql.go', sublabelMy: 'mysql.Open(MySQLDSN)', accent: 'amber' },
     ],
+    fileGuides: {
+      '8.golang_auth_mysql/cmd/api/main.go': {
+        titleMy: 'main.go — MySQL + JWT Entry Point',
+        summaryMy: 'Go + Gin + MySQL + JWT project ကို run ရန် အောက်ပါ packages များကို project folder ထဲ Terminal တွင် Install ပါ။ Postgres version နှင့် driver တစ်ခုသာ ကွာခြားပါသည်။',
+        pointsMy: [
+          'GORM MySQL driver နှင့် go-sql-driver/mysql ကို တွဲသုံးပါသည်',
+          'DSN ထဲမှာ parseTime=True နှင့် charset=utf8mb4 မမေ့ပါနှင့်',
+          'Gin, JWT, bcrypt, godotenv တို့ကလည်း Postgres version နှင့် အတူတူပဲ သုံးပါသည်',
+        ],
+        installCmds: [
+          {
+            label: 'Gin Web Framework',
+            cmd: 'go get github.com/gin-gonic/gin@latest',
+          },
+          {
+            label: 'GORM + MySQL Driver',
+            cmd: 'go get gorm.io/driver/mysql gorm.io/gorm',
+            note: 'Postgres version ကနေ mysql driver ကိုသာ ပြောင်းထည့်ပါ',
+          },
+          {
+            label: 'MySQL Go Driver (go-sql-driver)',
+            cmd: 'go get github.com/go-sql-driver/mysql',
+            note: 'GORM mysql driver ကနေ internally သုံးသည်',
+          },
+          {
+            label: 'JWT v5',
+            cmd: 'go get github.com/golang-jwt/jwt/v5',
+          },
+          {
+            label: 'bcrypt',
+            cmd: 'go get golang.org/x/crypto/bcrypt',
+          },
+          {
+            label: 'godotenv (.env loader)',
+            cmd: 'go get github.com/joho/godotenv',
+          },
+          {
+            label: 'Air (Hot Reload) — Global Install',
+            cmd: 'go install github.com/air-verse/air@latest',
+            note: 'go get မသုံးရ — global install ဖြစ်ပါတယ်',
+          },
+        ],
+      },
+    },
     quiz: {
       questionMy: 'Go GORM + MySQL DSN ထဲမှာ `time.Time` field တွေကို အဆင်ပြေပြေ ဖတ်နိုင်ဖို့ ဘယ် parameter ထည့်ပေးရမလဲ?',
       optionsMy: [

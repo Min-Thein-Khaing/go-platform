@@ -573,6 +573,28 @@ export function App() {
                   ))}
                 </ul>
 
+                {/* Install Commands Panel */}
+                {activeFileGuide.installCmds && activeFileGuide.installCmds.length > 0 && (
+                  <div className="pt-4 mt-4 border-t border-[#21262D] space-y-2">
+                    <div className="text-xs font-mono uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                      <Terminal className="w-3.5 h-3.5" />
+                      <span>VS Code / Terminal တွင် ပထမဆုံး Run ရမည့် Install Commands</span>
+                    </div>
+                    <div className="space-y-2">
+                      {activeFileGuide.installCmds.map((ic, idx) => (
+                        <div key={idx} className="rounded border border-amber-500/20 bg-[#0B0F14] p-3">
+                          <div className="text-[11px] text-amber-300 font-semibold mb-1">{ic.label}</div>
+                          <pre className="text-xs font-mono text-emerald-300 bg-[#0D1117] px-2.5 py-1.5 rounded border border-[#21262D] overflow-x-auto">$ {ic.cmd}</pre>
+                          {ic.note && <div className="text-[11px] text-[#8B949E] mt-1.5 leading-relaxed">{ic.note}</div>}
+                        </div>
+                      ))}
+                      <div className="text-[11px] text-[#6E7681] leading-relaxed pt-1">
+                        💡 VS Code မှာ Terminal → New Terminal ကနေ project folder ထဲ <code className="font-mono text-[#8B949E] bg-[#161B22] px-1 rounded">cd</code> လုပ်ပြီး အပေါ်က command တွေကို တစ်ကြောင်းချင်း Run ပါ
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Deep Code Explanation (Allowed vs Not Allowed) */}
                 {activeFileGuide.deepExplain &&
                   activeFileGuide.deepExplain.length > 0 && (

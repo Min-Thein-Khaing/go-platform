@@ -103,7 +103,7 @@ export const CodeViewer: React.FC<CodeViewerProps> = ({
   if (loading) {
     return (
       <div className="p-6 text-sm text-[#8B949E] font-mono animate-pulse">
-        GitHub မှ <span className="text-[#00ADD8]">{fileName}</span> ကို ဖတ်ယူနေပါသည်...
+        <span className="text-[#00ADD8]">{fileName}</span> ကို ဖတ်ယူနေပါသည်...
       </div>
     );
   }

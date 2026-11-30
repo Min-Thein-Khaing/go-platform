@@ -44,16 +44,194 @@ export const LESSONS: Lesson[] = [
     subtitleEn: '1.Go-deep-type-learning (01–08)',
     durationMin: 15,
     repoFolder: '1.Go-deep-type-learning',
-    entryFile: '1.Go-deep-type-learning/04.var_and_var_short/main.go',
+    entryFile: '1.Go-deep-type-learning/01.setup_first_programming/main.go',
     relatedFiles: [
       '1.Go-deep-type-learning/01.setup_first_programming/main.go',
       '1.Go-deep-type-learning/02.variable and Type/main.go',
+      '1.Go-deep-type-learning/03.package_import/main.go',
       '1.Go-deep-type-learning/04.var_and_var_short/main.go',
       '1.Go-deep-type-learning/05.basic_types_string/main.go',
       '1.Go-deep-type-learning/06.basic_types_int/main.go',
       '1.Go-deep-type-learning/07.basic_types_boolean/main.go',
       '1.Go-deep-type-learning/08.constants/main.go',
     ],
+    fileGuides: {
+      '1.Go-deep-type-learning/01.setup_first_programming/main.go': {
+        titleMy: '01. ပထမဆုံး Go Program (Setup & Hello Go)',
+        summaryMy:
+          'Go program တစ်ခုကို စတင်ရေးသားရာမှာ မဖြစ်မနေပါဝင်ရမယ့် package main, import "fmt" နဲ့ func main() တို့ရဲ့ အလုပ်လုပ်ပုံကို လေ့လာရမှာပါ။',
+        pointsMy: [
+          'package main — Go compiler ကို ဒီဖိုင်ဟာ Run နိုင်တဲ့ executable program ဖြစ်ကြောင်း ပြောပေးပါတယ်။',
+          'import "fmt" — Console မှာ စာသား print ထုတ်ဖို့ standard library `fmt` package ကို ခေါ်သုံးတာပါ။',
+          'func main() — Program စတင် run တဲ့အခါ အရင်ဆုံး အလုပ်လုပ်မယ့် entry point function ဖြစ်ပါတယ်။',
+        ],
+        deepExplain: [
+          {
+            code: 'package main',
+            meaningMy:
+              'Go မှာ executable (run လို့ရတဲ့) program တစ်ခုဖြစ်ဖို့ ဖိုင်ထိပ်ဆုံးမှာ `package main` လို့ မဖြစ်မနေ ရေးရပါတယ်။ Library package ဆိုရင်တော့ တခြားနာမည် (ဥပမာ `package greet`) ပေးရပါတယ်။',
+            allowed: 'package main',
+            notAllowed: 'package app // func main() ပါပေမယ့် package main မဟုတ်ရင် run မရပါ',
+          },
+          {
+            code: 'func main() { ... }',
+            meaningMy:
+              '`go run` နှိပ်လိုက်တာနဲ့ Go runtime က `main()` function ကို အလိုအလျောက် ရှာပြီး run ပေးပါတယ်။ Parameter နဲ့ Return value လုံးဝ ထည့်လို့မရပါဘူး။',
+            allowed: 'func main() {\n  fmt.Println("Hello Go")\n}',
+            notAllowed: 'func main(name string) int { ... } // Compile Error!',
+          },
+        ],
+      },
+      '1.Go-deep-type-learning/02.variable and Type/main.go': {
+        titleMy: '02. Variable နှင့် Data Type အခြေခံ',
+        summaryMy:
+          'Go ဟာ Statically Typed language ဖြစ်တာကြောင့် Variable တစ်ခုချင်းစီမှာ Type (string, int, float64, bool) ရှိပုံနဲ့ ကြေညာပုံကို ရှင်းပြထားပါတယ်။',
+        pointsMy: [
+          'var variableName type — Variable တစ်ခုကို Type အတိအလင်း သတ်မှတ်ပြီး ကြေညာနိုင်ပါတယ်။',
+          'Zero Value — တန်ဖိုးမထည့်ရသေးရင် string က "", int က 0, bool က false အဖြစ် Go က အလိုအလျောက် သတ်မှတ်ပေးပါတယ်။',
+          'fmt.Println() ကိုသုံးပြီး variable တန်ဖိုးတွေကို console မှာ စစ်ဆေးနိုင်ပါတယ်။',
+        ],
+        deepExplain: [
+          {
+            code: 'var name string',
+            meaningMy:
+              '`name` ဆိုတဲ့ variable ကို `string` (စာသား) type အဖြစ် သတ်မှတ်လိုက်တာပါ။ တစ်ကြိမ် `string` လို့ သတ်မှတ်ပြီးရင် နောက်ပိုင်း စာသားပဲ ထည့်ခွင့်ရှိပါတယ်။',
+            allowed: 'name = "asfsdfsdf" // string ဖြစ်လို့ လက်ခံသည်',
+            notAllowed: 'name = 5 // Error: int 5 ကို string ထဲ ထည့်မရပါ',
+          },
+          {
+            code: 'var age int = 25',
+            meaningMy:
+              '`age` ကို `int` (ကိန်းပြည့်) အဖြစ် ကြေညာတာပါ။ ကိန်းပြည့်ဂဏန်းတွေပဲ ထည့်ခွင့်ရှိပြီး စာသား (သို့) ဒသမကိန်း တိုက်ရိုက်ထည့်လို့ မရပါဘူး။',
+            allowed: 'age = 30',
+            notAllowed: 'age = "25" // Error: string "25" ကို int ထဲ ထည့်မရပါ',
+          },
+        ],
+      },
+      '1.Go-deep-type-learning/03.package_import/main.go': {
+        titleMy: '03. Package Import ပြုလုပ်ခြင်း',
+        summaryMy:
+          'Go Standard Library ထဲက package တွေ (ဥပမာ `"fmt"`, `"math"`) ကို `import` keyword နဲ့ ခေါ်ယူအသုံးပြုပုံကို ရှင်းပြထားပါတယ်။',
+        pointsMy: [
+          'import ( "fmt" "math" ) — Package များစွာကို grouped parentheses `()` နဲ့ တစ်စုတည်း import လုပ်နိုင်ပါတယ်။',
+          'Go မှာ import လုပ်ထားပြီး မသုံးတဲ့ package ရှိရင် compile error တက်တာကြောင့် မလိုအပ်တဲ့ import တွေကို ရှင်းလင်းပေးပါတယ်။',
+        ],
+        deepExplain: [
+          {
+            code: 'import (\n  "fmt"\n  "math"\n)',
+            meaningMy:
+              'Package တစ်ခုထက်ပိုပြီး import လုပ်ရင် `()` ထဲမှာ စုရေးတာ Go ရဲ့ standard formatting ဖြစ်ပါတယ်။ Import လုပ်ထားပြီး code ထဲမှာ မသုံးရင် Go compiler က လက်မခံပါဘူး။',
+            allowed: 'import "fmt"\nfunc main() { fmt.Println("OK") }',
+            notAllowed: 'import "math" // code ထဲမှာ math ကို မသုံးရင် "imported and not used" Error တက်မည်',
+          },
+        ],
+      },
+      '1.Go-deep-type-learning/04.var_and_var_short/main.go': {
+        titleMy: '04. var နှင့် := (Short Variable Declaration)',
+        summaryMy:
+          'var city string = "london" လို အရှည်ရေးနည်းနဲ့ subscriber := 5000 လို Short declaration (:=) ကြေညာနည်း ကွာခြားချက်ကို ပြသထားပါတယ်။',
+        pointsMy: [
+          'var city string — Type ကို အတိအလင်းရေးပြီး နောက်မှ တန်ဖိုးထည့်နိုင်ပါတယ်။',
+          'subscriber := 5000 — Go compiler က 5000 ကိုကြည့်ပြီး int type အဖြစ် အလိုအလျောက် သတ်မှတ်ပေးပါတယ်။',
+          'likes, commands := 300, 30 — Variable များစွာကို တစ်ကြောင်းတည်းမှာ ပြိုင်တူ ကြေညာနိုင်ပါတယ်။',
+        ],
+        deepExplain: [
+          {
+            code: 'var city string\ncity = "london"',
+            meaningMy:
+              '`city` ကို `string` type လို့ ကြေညာပြီး `"london"` ထည့်ထားပါတယ်။ Double quotes `""` ထဲက စာသားမှန်သမျှ (`"asfsdfsdf"` လိုမျိုး) ထည့်ခွင့်ရှိပေမယ့် ဂဏန်း `5` ကို တိုက်ရိုက်ထည့်ခွင့်မရှိပါဘူး။',
+            allowed: 'city = "asfsdfsdf"',
+            notAllowed: 'city = 5 // Error: cannot use 5 as string value',
+          },
+          {
+            code: 'subscriber := 5000',
+            meaningMy:
+              '`:=` (Short declaration) က type မရေးဘဲ တန်ဖိုးတန်းထည့်တာပါ။ `5000` ထည့်လိုက်တာနဲ့ `subscriber` ဟာ `int` type အဖြစ် အသေဖြစ်သွားပြီး နောက်ပိုင်း စာသားပြောင်းထည့်လို့ မရတော့ပါဘူး။',
+            allowed: 'subscriber = 6000 // int ဖြစ်လို့ ရသည်',
+            notAllowed: 'subscriber = "five thousand" // Error: string ထည့်မရပါ',
+          },
+          {
+            code: 'likes, commands := 300, 30',
+            meaningMy:
+              'Variable ၂ ခုကို တစ်ကြောင်းတည်းမှာ ပြိုင်တူကြေညာတာပါ။ ဘယ်ဘက်က variable အရေအတွက်နဲ့ ညာဘက်က တန်ဖိုးအရေအတွက် တူညီရပါမယ်။',
+            allowed: 'a, b := 10, "hi" // အရေအတွက် ၂ ခုစီ တူညီသည်',
+            notAllowed: 'a, b := 10 // Error: assignment mismatch (2 variables but 1 value)',
+          },
+        ],
+      },
+      '1.Go-deep-type-learning/05.basic_types_string/main.go': {
+        titleMy: '05. Basic Type — String အသုံးပြုပုံ',
+        summaryMy:
+          'စာသား (Text) တွေကို သိမ်းဆည်းတဲ့ string type၊ string ပေါင်းစပ်ခြင်း (+) နဲ့ strings package အခြေခံကို လေ့လာပါမယ်။',
+        pointsMy: [
+          'Double quotes ("...") ထဲမှာ string တွေကို ရေးသားရပါတယ်။',
+          'Backticks (`...`) ကိုသုံးရင် စာကြောင်းအရှည် (multi-line string) တွေ ရေးနိုင်ပါတယ်။',
+        ],
+        deepExplain: [
+          {
+            code: 'var msg string = "Hello"',
+            meaningMy:
+              'Go မှာ `string` ကို `"` (double quote) သို့မဟုတ် `` ` `` (backtick) နဲ့သာ ရေးရပါတယ်။ Single quote `\x27` ကို စာသား string အတွက် သုံးခွင့်မရှိပါဘူး (rune/character တစ်လုံးအတွက်သာ သုံးပါတယ်)။',
+            allowed: 'msg = "asfsdfsdf"',
+            notAllowed: "msg = 'Hello' // Error: single quotes are for single rune, not string",
+          },
+        ],
+      },
+      '1.Go-deep-type-learning/06.basic_types_int/main.go': {
+        titleMy: '06. Basic Type — Integer (ကိန်းပြည့်) နှင့် တွက်ချက်မှု',
+        summaryMy:
+          'int, int64 စတဲ့ ကိန်းပြည့် type များနှင့် အပေါင်း/အနှုတ်/အမြှောက်/အစား တွက်ချက်ပုံများကို ရှင်းပြထားပါတယ်။',
+        pointsMy: [
+          'int ဟာ CPU architecture (64-bit / 32-bit) ပေါ်မူတည်ပြီး size အလိုအလျောက် ယူပါတယ်။',
+          'Type မတူတဲ့ ကိန်းဂဏန်းတွေ (ဥပမာ int နဲ့ float64) ကို တိုက်ရိုက်ပေါင်းလို့မရဘဲ type conversion လုပ်ပေးရပါတယ်။',
+        ],
+        deepExplain: [
+          {
+            code: 'var count int = 10',
+            meaningMy:
+              '`int` ဟာ ကိန်းပြည့် (whole number) တွေကိုသာ သိမ်းနိုင်ပါတယ်။ ဒသမကိန်း `10.5` ကို `int` ထဲ တိုက်ရိုက်ထည့်ခွင့်မရှိပါဘူး။',
+            allowed: 'count = -42 // အပေါင်း/အနှုတ် ကိန်းပြည့်အားလုံး ရသည်',
+            notAllowed: 'count = 10.5 // Error: 10.5 (float) truncated to int',
+          },
+        ],
+      },
+      '1.Go-deep-type-learning/07.basic_types_boolean/main.go': {
+        titleMy: '07. Basic Type — Boolean (true / false)',
+        summaryMy:
+          'အခြေအနေ စစ်ဆေးရာမှာသုံးတဲ့ bool type (true / false) နဲ့ Logical operators (&&, ||, !) အသုံးပြုပုံ ဖြစ်ပါတယ်။',
+        pointsMy: [
+          'bool type မှာ true နဲ့ false တန်ဖိုး ၂ မျိုးသာ ရှိပါတယ်။',
+          '&& (AND), || (OR), ! (NOT) တို့ကို condition စစ်ရာမှာ သုံးပါတယ်။',
+        ],
+        deepExplain: [
+          {
+            code: 'var isActive bool = true',
+            meaningMy:
+              'Python/JS တို့လို `1` သို့မဟုတ် `"true"` ကို `bool` အဖြစ် Go က အလိုအလျောက် မပြောင်းပေးပါဘူး။ `true` သို့မဟုတ် `false` အတိအလင်းသာ ထည့်ရပါမယ်။',
+            allowed: 'isActive = false',
+            notAllowed: 'isActive = 1 // Error: cannot use 1 as bool value',
+          },
+        ],
+      },
+      '1.Go-deep-type-learning/08.constants/main.go': {
+        titleMy: '08. Constants (တန်ဖိုးမပြောင်းလဲသော ကိန်းသေများ)',
+        summaryMy:
+          'Program run နေစဉ်အတွင်း တန်ဖိုးလုံးဝ မပြောင်းလဲစေချင်တဲ့ data တွေကို const keyword နဲ့ ကြေညာပုံ ဖြစ်ပါတယ်။',
+        pointsMy: [
+          'const Pi = 3.14 — တန်ဖိုးကို Compile time မှာတင် အသေသတ်မှတ်ထားပါတယ်။',
+          'const ကို := နဲ့ ကြေညာလို့ မရပါဘူး။',
+        ],
+        deepExplain: [
+          {
+            code: 'const appPort = 8080',
+            meaningMy:
+              '`const` နဲ့ ကြေညာထားတဲ့ တန်ဖိုးကို program ထဲမှာ နောက်တစ်ကြိမ် ပြန်ပြင်ရေးခွင့် လုံးဝမရှိပါဘူး။',
+            allowed: 'fmt.Println(appPort) // ဖတ်သုံးလို့ ရသည်',
+            notAllowed: 'appPort = 9000 // Error: cannot assign to appPort (untyped int constant)',
+          },
+        ],
+      },
+    },
     runnable: true,
     summaryMy:
       'Go program တစ်ခုရဲ့ အခြေခံအကျဆုံး package main, func main() ဖွဲ့စည်းပုံနှင့် var vs := (short variable declaration) အသုံးပြုပုံကို လေ့လာပါမယ်။',
@@ -103,6 +281,36 @@ export const LESSONS: Lesson[] = [
       '1.Go-deep-type-learning/11.for_class_looping/main.go',
       '1.Go-deep-type-learning/12.switch_looping/main.go',
     ],
+    fileGuides: {
+      '1.Go-deep-type-learning/09.if_and_else/main.go': {
+        titleMy: '09. if နှင့် else Condition စစ်ဆေးခြင်း',
+        summaryMy: 'Go မှာ `if / else if / else` condition တွေကို parentheses `()` မပါဘဲ ရေးသားပုံကို လေ့လာပါမယ်။',
+        pointsMy: [
+          'Condition မှာ `()` မလိုပေမယ့် `{}` curly braces ကိုတော့ မဖြစ်မနေ ထည့်ရပါမယ်။',
+        ],
+      },
+      '1.Go-deep-type-learning/10.if_and_shortstate/main.go': {
+        titleMy: '10. if with Short Statement',
+        summaryMy: '`if` condition မစစ်ခင် variable တစ်ခုကို တစ်ခါတည်း ကြေညာပြီး scope ကန့်သတ်သုံးပုံ ဖြစ်ပါတယ်။',
+        pointsMy: [
+          '`if score := 85; score >= 80 { ... }` — `score` variable ကို if/else block အတွင်းမှာသာ သုံးနိုင်ပါတယ်။',
+        ],
+      },
+      '1.Go-deep-type-learning/11.for_class_looping/main.go': {
+        titleMy: '11. for Loop ပုံစံများ',
+        summaryMy: 'Go ရဲ့ တစ်ခုတည်းသော looping keyword ဖြစ်တဲ့ `for` ကိုသုံးပြီး classic loop နဲ့ while-style loop ရေးပုံ ဖြစ်ပါတယ်။',
+        pointsMy: [
+          '`for i := 0; i < 5; i++` — Standard 3-part for loop ဖြစ်ပါတယ်။',
+        ],
+      },
+      '1.Go-deep-type-learning/12.switch_looping/main.go': {
+        titleMy: '12. switch Statement',
+        summaryMy: '`if-else` အများကြီးရေးမယ့်အစား `switch` နဲ့ သန့်သန့်ရှင်းရှင်း ရေးသားပုံ ဖြစ်ပါတယ်။',
+        pointsMy: [
+          'Go switch မှာ `break` ရေးစရာမလိုဘဲ matching case ပြီးတာနဲ့ အလိုအလျောက် ရပ်ပေးပါတယ်။',
+        ],
+      },
+    },
     runnable: true,
     summaryMy:
       'Go မှာ while loop မရှိဘဲ for တစ်မျိုးတည်းနဲ့ loop ပုံစံအားလုံးကို ဘယ်လိုရေးသလဲ၊ if short statement နဲ့ switch ရဲ့ အားသာချက်တွေကို လေ့လာပါမယ်။',
@@ -149,6 +357,38 @@ export const LESSONS: Lesson[] = [
       '1.Go-deep-type-learning/17.Map/main.go',
       '1.Go-deep-type-learning/18.read_value_ok/main.go',
     ],
+    fileGuides: {
+      '1.Go-deep-type-learning/13.arrays/main.go': {
+        titleMy: '13. Arrays (အရွယ်အစား အသေ Array များ)',
+        summaryMy: 'Fixed length ရှိတဲ့ `[N]Type` Array ကြေညာပုံနှင့် index ဖြင့် တန်ဖိုးဖတ်ပုံ ဖြစ်ပါတယ်။',
+        pointsMy: ['Array size ဟာ type ရဲ့ အစိတ်အပိုင်းဖြစ်လို့ `[3]int` နဲ့ `[4]int` က type မတူပါ။'],
+      },
+      '1.Go-deep-type-learning/14.slice/main.go': {
+        titleMy: '14. Slice (Dynamic List များ)',
+        summaryMy: 'Array ထက် ပိုမိုပြောင်းလွယ်ပြင်လွယ်ရှိတဲ့ `[]Type` Slice နဲ့ `append()` သုံးပုံ ဖြစ်ပါတယ်။',
+        pointsMy: ['`nums = append(nums, 40)` ဖြင့် slice ထဲ element အသစ် ထပ်ထည့်နိုင်ပါတယ်။'],
+      },
+      '1.Go-deep-type-learning/15.length_and_capacity_slice/main.go': {
+        titleMy: '15. Slice Length (`len`) နှင့် Capacity (`cap`)',
+        summaryMy: 'Slice တစ်ခုမှာ `len()` နဲ့ `cap()` ဘယ်လိုကွာခြားပြီး memory တိုးချဲ့ပုံကို ရှင်းပြထားပါတယ်။',
+        pointsMy: ['Capacity ပြည့်သွားတဲ့အခါ `append()` က underlying array အသစ်ကို ၂ ဆတိုးပြီး ခွဲပေးပါတယ်။'],
+      },
+      '1.Go-deep-type-learning/16.for_range_over_slice/main.go': {
+        titleMy: '16. for range ဖြင့် Slice ပတ်ခြင်း',
+        summaryMy: '`for index, value := range slice` သုံးပြီး element တစ်ခုချင်းစီကို လွယ်ကူစွာ ဖတ်ရှုပုံ ဖြစ်ပါတယ်။',
+        pointsMy: ['Index မလိုချင်ရင် `_` (blank identifier) နဲ့ ကျော်နိုင်ပါတယ်။'],
+      },
+      '1.Go-deep-type-learning/17.Map/main.go': {
+        titleMy: '17. Map (Key-Value Data Structure)',
+        summaryMy: '`map[KeyType]ValueType` ဖြင့် key-value pair များ သိမ်းဆည်းအသုံးပြုပုံ ဖြစ်ပါတယ်။',
+        pointsMy: ['Map အသစ်ဆောက်ရာမှာ `make(map[string]int)` သို့မဟုတ် literal `{}` သုံးနိုင်ပါတယ်။'],
+      },
+      '1.Go-deep-type-learning/18.read_value_ok/main.go': {
+        titleMy: '18. Map Comma-ok (`value, ok`) Idiom',
+        summaryMy: 'Map ထဲမှာ key တကယ်ရှိမရှိ `val, ok := m[key]` နဲ့ စိတ်ချရအောင် စစ်ဆေးပုံ ဖြစ်ပါတယ်။',
+        pointsMy: ['`ok` က `true` ဆိုရင် key ရှိပြီး `false` ဆိုရင် key မရှိကြောင်း သိနိုင်ပါတယ်။'],
+      },
+    },
     runnable: true,
     summaryMy:
       'Fixed-size Array နဲ့ Dynamic Slice ကွာခြားချက်၊ len() vs cap() အလုပ်လုပ်ပုံ၊ Map ထဲက key ရှိမရှိ စစ်တဲ့ comma-ok idiom တို့ကို နားလည်အောင် သင်ယူပါမယ်။',
@@ -199,6 +439,33 @@ export const LESSONS: Lesson[] = [
       '1.Go-deep-type-learning/22.error_return_pattern/main.go',
       '1.Go-deep-type-learning/23.defer_basics/main.go',
     ],
+    fileGuides: {
+      '1.Go-deep-type-learning/19.functions_in_go/main.go': {
+        titleMy: '19. Go Functions အခြေခံ',
+        summaryMy: 'Parameter များနှင့် Return type သတ်မှတ်ပြီး Function ရေးသားခေါ်ယူပုံ ဖြစ်ပါတယ်။',
+        pointsMy: ['Parameter type ကို variable နာမည်ရဲ့ နောက်မှာ ရေးရပါတယ်။'],
+      },
+      '1.Go-deep-type-learning/20.Name_return_value/main.go': {
+        titleMy: '20. Named Return Values',
+        summaryMy: 'Return ပြန်မယ့် variable ကို function signature မှာတင် နာမည်ကြိုပေးထားပုံ ဖြစ်ပါတယ်။',
+        pointsMy: ['Function အတိုလေးတွေမှာ code ဖတ်ရလွယ်စေပေမယ့် function ကြီးတွေမှာတော့ explicit return ကိုသာ ပိုသုံးသင့်ပါတယ်။'],
+      },
+      '1.Go-deep-type-learning/21.Variadic Function/main.go': {
+        titleMy: '21. Variadic Functions (...)',
+        summaryMy: 'Argument အရေအတွက် အကန့်အသတ်မရှိ လက်ခံနိုင်တဲ့ `...Type` function ရေးသားပုံ ဖြစ်ပါတယ်။',
+        pointsMy: ['Function အတွင်းမှာ variadic parameter ဟာ Slice (`[]Type`) အဖြစ် ရောက်ရှိလာပါတယ်။'],
+      },
+      '1.Go-deep-type-learning/22.error_return_pattern/main.go': {
+        titleMy: '22. Error Return Pattern (`if err != nil`)',
+        summaryMy: 'Go ရဲ့ အခြေခံအကျဆုံး `(value, error)` return pattern ဖြင့် error စစ်ဆေးပုံ ဖြစ်ပါတယ်။',
+        pointsMy: ['Error မရှိရင် `nil` ပြန်ပေးပြီး error ရှိရင် `errors.New()` သို့မဟုတ် `fmt.Errorf()` ပြန်ပေးပါတယ်။'],
+      },
+      '1.Go-deep-type-learning/23.defer_basics/main.go': {
+        titleMy: '23. defer Basics',
+        summaryMy: 'Function ပြီးဆုံးခါနီးမှ cleanup အလုပ်တွေကို အလိုအလျောက် လုပ်ဆောင်ပေးတဲ့ `defer` ဖြစ်ပါတယ်။',
+        pointsMy: ['`defer` များစွာရှိရင် နောက်ဆုံးရေးတဲ့ `defer` က အရင်ဆုံး execute ဖြစ်ပါတယ် (LIFO)။'],
+      },
+    },
     runnable: true,
     summaryMy:
       'Go မှာ try/catch မသုံးဘဲ Multiple return value (result, error) နဲ့ Error handling လုပ်ပုံနှင့် Resource cleanup အတွက် defer ကို ဘယ်လိုသုံးလဲ လေ့လာပါမယ်။',
@@ -247,6 +514,28 @@ export const LESSONS: Lesson[] = [
       '1.Go-deep-type-learning/26.method_var_receiver/main.go',
       '1.Go-deep-type-learning/27.method_pointer_receiver/main.go',
     ],
+    fileGuides: {
+      '1.Go-deep-type-learning/24.pointers/main.go': {
+        titleMy: '24. Pointers (& နှင့် *)',
+        summaryMy: 'Memory address ကို `&` နဲ့ ယူပြီး `*` နဲ့ မူရင်းတန်ဖိုးကို ဖတ်/ပြင်ပုံ ဖြစ်ပါတယ်။',
+        pointsMy: ['Function ထဲ variable ရဲ့ မူရင်းတန်ဖိုးကို ပြင်ချင်ရင် pointer ပို့ပေးရပါတယ်။'],
+      },
+      '1.Go-deep-type-learning/25.structs/main.go': {
+        titleMy: '25. Structs (Custom Data Types)',
+        summaryMy: 'ဆက်စပ်နေတဲ့ field တွေကို Struct တစ်ခုအဖြစ် စုစည်းတည်ဆောက်ပုံ ဖြစ်ပါတယ်။',
+        pointsMy: ['Go မှာ OOP Class မရှိဘဲ Struct + Method + Interface ကိုသာ အသုံးပြုပါတယ်။'],
+      },
+      '1.Go-deep-type-learning/26.method_var_receiver/main.go': {
+        titleMy: '26. Value Receiver Method',
+        summaryMy: 'Struct ရဲ့ copy ကိုသာ လက်ခံပြီး read-only method များ ရေးသားပုံ ဖြစ်ပါတယ်။',
+        pointsMy: ['Value receiver ထဲမှာ field ပြင်ပေမယ့် မူရင်း struct တန်ဖိုး မပြောင်းလဲပါ။'],
+      },
+      '1.Go-deep-type-learning/27.method_pointer_receiver/main.go': {
+        titleMy: '27. Pointer Receiver Method (`*Struct`)',
+        summaryMy: 'မူရင်း Struct ရဲ့ field တွေကို တိုက်ရိုက်ပြင်ဆင်နိုင်တဲ့ Pointer receiver method ဖြစ်ပါတယ်။',
+        pointsMy: ['State ပြောင်းလဲတဲ့ method တိုင်းမှာ Pointer receiver ကို မဖြစ်မနေ သုံးရပါတယ်။'],
+      },
+    },
     runnable: true,
     summaryMy:
       'Memory address (&) နဲ့ Dereference (*) pointer အခြေခံ၊ Struct ဖွဲ့စည်းပုံနှင့် Struct method တွေမှာ Value receiver vs Pointer receiver ဘယ်အချိန်သုံးရမလဲ ခွဲခြားသင်ယူပါမယ်။',

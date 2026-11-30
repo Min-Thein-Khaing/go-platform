@@ -13,6 +13,20 @@ export interface FlowStep {
   accent?: 'cyan' | 'emerald' | 'amber';
 }
 
+export interface DeepExplainItem {
+  code: string;
+  meaningMy: string;
+  allowed?: string;
+  notAllowed?: string;
+}
+
+export interface FileGuide {
+  titleMy: string;
+  summaryMy: string;
+  pointsMy: string[];
+  deepExplain?: DeepExplainItem[];
+}
+
 export interface Lesson {
   id: string;
   trackId: TrackId;
@@ -23,6 +37,7 @@ export interface Lesson {
   repoFolder: string;
   entryFile: string;
   relatedFiles: string[];
+  fileGuides?: Record<string, FileGuide>;
   runnable: boolean;
   sampleOutput?: string;
   summaryMy: string;
